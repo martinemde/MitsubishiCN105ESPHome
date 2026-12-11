@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   # ──────────────────────────────────────────────
   # Job 1 — Unit tests (standalone C++ via GoogleTest)
@@ -16,13 +19,15 @@ jobs:
     name: Unit Tests (C++)
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      with:
+        persist-credentials: false
 
     - name: Configure
       run: cmake -B tests/unit/build -S tests/unit -DCMAKE_BUILD_TYPE=Release
 
     - name: Build
-      run: cmake --build tests/unit/build -j$(nproc)
+      run: cmake --build tests/unit/build -j"$(nproc)"
 
     - name: Run tests
       run: cd tests/unit/build && ctest --output-on-failure --no-tests=error
@@ -53,7 +58,9 @@ jobs:
       USERNAME: test
       PASSWORD: github-run
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      with:
+        persist-credentials: false
     - name: Generate random secret
       env:
         keys: >-
@@ -70,12 +77,12 @@ jobs:
           if [ "$key" = "iot_domain" ]; then
             value=".local"
           else
-            value=`head -c 100 /dev/urandom | base64 | cut -c 1-24 | head -n1`
+            value=$(head -c 100 /dev/urandom | base64 | cut -c 1-24 | head -n1)
           fi
           echo "${key}: ${value}" >> secrets.yaml
         done
         for key in $enc_keys ; do
-          value=`head -c 32 /dev/urandom | base64`
+          value=$(head -c 32 /dev/urandom | base64)
           echo "${key}: ${value}" >> secrets.yaml
         done
         # Copy secrets to example directories
